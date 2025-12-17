@@ -1,0 +1,247 @@
+﻿@model EcoTracker.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-tachometer-alt text-danger"></i> Admin Dashboard
+            </h1>
+            <p class="lead">Welcome back, Administrator! Here's an overview of the platform.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Users</h5>
+                            <h2 class="card-text"> @Model.Stats.TotalUsers</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small> @Model.Stats.ActiveUsers active</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Eco Actions</h5>
+                            <h2 class="card-text">  @Model.Stats.TotalEcoActions</h2>
+                        </div>
+                        <i class="fas fa-recycle fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@Model.Stats.PendingEcoActions pending review</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Rewards</h5>
+                            <h2 class="card-text">@Model.Stats.TotalRewards</h2>
+                        </div>
+                        <i class="fas fa-gift fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@Model.Stats.ActiveRewards active rewards</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Redemptions</h5>
+                            <h2 class="card-text">@Model.Stats.TotalRedemptions</h2>
+                        </div>
+                        <i class="fas fa-ticket-alt fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@Model.Stats.PendingRedemptions pending</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-controller="EcoActions" asp-action="AdminIndex" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-leaf me-2"></i> Review Eco Actions
+                            @if (Model.Stats.PendingEcoActions > 0)
+                            {
+                                <span class="badge bg-danger float-end">@Model.Stats.PendingEcoActions</span>
+                            }
+                        </a>
+                        <a asp-controller="Users" asp-action="Index" class="btn btn-outline-success text-start">
+                            <i class="fas fa-users me-2"></i> Manage Users
+                        </a>
+                        <a asp-controller="Rewards" asp-action="Index" class="btn btn-outline-info text-start">
+                            <i class="fas fa-gift me-2"></i> View Rewards
+                        </a>
+                        <a asp-controller="Users" asp-action="AuditLogs" class="btn btn-outline-secondary text-start">
+                            <i class="fas fa-history me-2"></i> View Audit Logs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Recent Activity -->
+     <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Activity</h6>
+                    <a asp-controller="Users" asp-action="AuditLogs" class="btn btn-sm btn-outline-primary">
+                        View All Logs
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentAuditLogs != null && Model.RecentAuditLogs.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Action</th>
+                                        <th>Description</th>
+                                        <th>User</th>
+                                        <th>IP Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var log in Model.RecentAuditLogs)
+                                    {
+                                        <tr>
+                                            <td>@log.CreatedAt.ToString("MMM dd, HH:mm")</td>
+                                            <td>
+                                                <span class="badge bg-@(log.Action.Contains("Login") ? "success" :
+                                                                                                                      log.Action.Contains("Logout") ? "warning" :
+                                                                                                                      log.Action.Contains("Created") ? "info" :
+                                                                                                                      log.Action.Contains("Updated") ? "primary" : "secondary")">
+                                                    @log.Action
+                                                </span>
+                                            </td>
+                                            <td>@log.Description</td>
+                                            <td>
+                                                @if (log.User != null)
+                                                {
+                                                    <span>@log.User.Email</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">System</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <code>@log.IpAddress</code>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-gray-300 mb-3"></i>
+                            <p class="text-muted">No recent activity found.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Platform Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Active Users
+                                    <span class="badge bg-primary rounded-pill">@Model.Stats.ActiveUsers</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Pending Eco Actions
+                                    <span class="badge bg-warning rounded-pill">@Model.Stats.PendingEcoActions</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Active Rewards
+                                    <span class="badge bg-success rounded-pill">@Model.Stats.ActiveRewards</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Pending Redemptions
+                                    <span class="badge bg-danger rounded-pill">@Model.Stats.PendingRedemptions</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+   </div>
+</div>
+
+@functions {
+    private string GetBadgeClass(string action)
+    {
+        return action.ToLower() switch
+        {
+            var a when a.Contains("login") || a.Contains("approved") => "bg-success",
+            var a when a.Contains("logout") || a.Contains("rejected") => "bg-danger",
+            var a when a.Contains("created") || a.Contains("registered") => "bg-primary",
+            var a when a.Contains("updated") => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+}
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-refresh dashboard every 60 seconds
+            setTimeout(function() {
+                window.location.reload();
+            }, 60000);
+        });
+    </script>
+}

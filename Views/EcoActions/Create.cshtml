@@ -1,0 +1,250 @@
+﻿@model EcoTracker.ViewModels.EcoActionViewModel
+
+@{
+    ViewData["Title"] = "Submit Eco Action";
+}
+
+<!-- Debug Info -->
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h5>Validation Errors:</h5>
+        <ul>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Submit New Eco Action</h4>
+            </div>
+            <div class="card-body">
+                <!-- IMPORTANT: Add id to form for JavaScript -->
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="ecoActionForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g., Recycled plastic bottles" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe your eco-friendly action..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Category" class="form-label"></label>
+                                <select asp-for="Category" class="form-select" id="Category">
+                                    <option value="">Select Category</option>
+                                    <option value="Recycling">Recycling</option>
+                                    <option value="Transportation">Transportation</option>
+                                    <option value="Energy">Energy Conservation</option>
+                                    <option value="Water">Water Conservation</option>
+                                    <option value="Waste Reduction">Waste Reduction</option>
+                                    <option value="Volunteering">Volunteering</option>
+                                    <option value="Animal Care">Animal Care/Adoption</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span asp-validation-for="Category" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ImpactLevel" class="form-label">Impact Level</label>
+                                <select asp-for="ImpactLevel" class="form-select" id="ImpactLevel">
+                                    <option value="1">Low Impact (10 points)</option>
+                                    <option value="2">Medium Impact (25 points)</option>
+                                    <option value="3">High Impact (50 points)</option>
+                                </select>
+                                <span asp-validation-for="ImpactLevel" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="ActionDate" class="form-label">Action Date</label>
+                        <input asp-for="ActionDate" type="date" class="form-control" id="ActionDate"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="ActionDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ProofImage" class="form-label">Proof Photo/Image</label>
+                                <input asp-for="ProofImage" type="file" class="form-control" id="ProofImage"
+                                       accept=".jpg,.jpeg,.png,.gif" />
+                                <small class="form-text text-muted">Upload a photo as proof of your action (max 5MB, JPG, PNG, GIF)</small>
+                                <div id="proofImagePreview" class="mt-2"></div>
+                                <span asp-validation-for="ProofImage" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Receipt" class="form-label">Receipt (Optional)</label>
+                                <input asp-for="Receipt" type="file" class="form-control" id="Receipt"
+                                       accept=".pdf,.jpg,.jpeg,.png" />
+                                <small class="form-text text-muted">Upload receipt if applicable (max 5MB)</small>
+                                <div id="receiptPreview" class="mt-2"></div>
+                                <span asp-validation-for="Receipt" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">Points Information</h5>
+                        <p class="mb-0">
+                            <strong>Low Impact:</strong> 10 points (e.g., turning off lights, using reusable bag)<br>
+                            <strong>Medium Impact:</strong> 25 points (e.g., recycling electronics, biking to work)<br>
+                            <strong>High Impact:</strong> 50 points (e.g., installing solar panels, adopting pet)
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary me-md-2">Back to List</a>
+                        <button type="submit" class="btn btn-success" id="submitBtn">Submit Eco Action</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('ecoActionForm');
+            const proofImageInput = document.getElementById('ProofImage');
+            const receiptInput = document.getElementById('Receipt');
+            const submitBtn = document.getElementById('submitBtn');
+            const proofImagePreview = document.getElementById('proofImagePreview');
+            const receiptPreview = document.getElementById('receiptPreview');
+
+            // Preview image for proof
+            proofImageInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        proofImagePreview.innerHTML = `
+                            <img src="${e.target.result}" class="img-thumbnail" style="max-height: 150px;">
+                            <p class="small mt-1">${file.name} (${(file.size / 1024).toFixed(2)} KB)</p>
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    proofImagePreview.innerHTML = '';
+                }
+            });
+
+            // Preview for receipt (if image)
+            receiptInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        if (file.type.startsWith('image/')) {
+                            receiptPreview.innerHTML = `
+                                <img src="${e.target.result}" class="img-thumbnail" style="max-height: 150px;">
+                                <p class="small mt-1">${file.name} (${(file.size / 1024).toFixed(2)} KB)</p>
+                            `;
+                        } else {
+                            receiptPreview.innerHTML = `
+                                <div class="alert alert-light">
+                                    <i class="fas fa-file-pdf"></i> ${file.name} (${(file.size / 1024).toFixed(2)} KB)
+                                </div>
+                            `;
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    receiptPreview.innerHTML = '';
+                }
+            });
+
+            // Client-side validation
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+                const maxSize = 5 * 1024 * 1024; // 5MB
+
+                // Check proof image
+                if (proofImageInput.files.length > 0) {
+                    const file = proofImageInput.files[0];
+                    if (file.size > maxSize) {
+                        alert('Proof image size cannot exceed 5MB');
+                        isValid = false;
+                    }
+
+                    // Check file extension
+                    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif'];
+                    const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes(fileExt)) {
+                        alert('Proof image must be JPG, JPEG, PNG, or GIF format');
+                        isValid = false;
+                    }
+                }
+
+                // Check receipt
+                if (receiptInput.files.length > 0) {
+                    const file = receiptInput.files[0];
+                    if (file.size > maxSize) {
+                        alert('Receipt size cannot exceed 5MB');
+                        isValid = false;
+                    }
+
+                    // Check file extension
+                    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
+                    const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes(fileExt)) {
+                        alert('Receipt must be PDF, JPG, JPEG, or PNG format');
+                        isValid = false;
+                    }
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                } else {
+                    // Disable submit button to prevent double submission
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...';
+                }
+            });
+
+            // Reset button state if form has errors
+            form.addEventListener('invalid', function() {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit Eco Action';
+            }, true);
+        });
+    </script>
+}

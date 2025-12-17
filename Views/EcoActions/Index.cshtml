@@ -1,0 +1,73 @@
+﻿@model List<EcoTracker.Models.EcoAction>
+
+@{
+    ViewData["Title"] = "My Eco Actions";
+}
+
+<div class="container">
+    <h2>My Eco Actions</h2>
+
+    @if (Model.Count > 0)
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Points</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var action in Model)
+                {
+                    <tr>
+                        <td>@action.Title</td>
+                        <td>@action.Category</td>
+                        <td>
+                            <span class="badge @GetStatusBadgeClass((byte)action.Status)">
+                                @GetStatusText((byte)action.Status)
+                            </span>
+                        </td>
+                        <td>@(action.PointsAwarded?.ToString() ?? "0")</td>
+                        <td>@action.SubmittedAt.ToString("MMM dd, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <p>No eco actions submitted yet.</p>
+            <a asp-action="Create" class="btn btn-success">Submit Your First Eco Action</a>
+        </div>
+    }
+
+    <a asp-action="Create" class="btn btn-primary">Submit New Eco Action</a>
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(byte status)
+    {
+        return status switch
+        {
+            1 => "bg-warning",
+            2 => "bg-success",
+            3 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusText(byte status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            _ => "Unknown"
+        };
+    }
+}

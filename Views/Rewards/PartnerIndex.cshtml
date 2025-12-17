@@ -1,0 +1,214 @@
+﻿@model List<EcoTracker.Models.Reward>
+@{
+    ViewData["Title"] = "My Rewards";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-gifts text-warning"></i> My Rewards
+            </h1>
+            <p class="lead">Manage the rewards you offer to eco-conscious customers.</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Rewards</h5>
+                            <h2 class="card-text">@Model.Count</h2>
+                        </div>
+                        <i class="fas fa-gift fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@Model.Count(r => r.IsActive == true) active</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Stock</h5>
+                            <h2 class="card-text">@Model.Sum(r => r.StockQuantity)</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Items available</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Points Value</h5>
+                            <h2 class="card-text">@Model.Sum(r => r.PointCost)</h2>
+                        </div>
+                        <i class="fas fa-coins fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Points required</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Low Stock</h5>
+                            <h2 class="card-text">@Model.Count(r => r.StockQuantity <= 5 && r.StockQuantity > 0)</h2>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Need restocking</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title mb-0">Manage Your Rewards</h5>
+                    <p class="card-text text-muted mb-0">Create and manage eco-friendly rewards for customers</p>
+                </div>
+                <div class="btn-group">
+                    <a asp-action="Create" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> Create New Reward
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rewards Table -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> My Rewards</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Reward</th>
+                                <th>Type</th>
+                                <th>Points</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Validity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reward in Model.OrderByDescending(r => r.CreatedAt))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@reward.Title</div>
+                                        @if (!string.IsNullOrEmpty(reward.Description))
+                                        {
+                                            <small class="text-muted">
+                                                @(reward.Description.Length > 50 ? reward.Description.Substring(0, 50) + "..." : reward.Description)
+                                            </small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@reward.RewardType</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">@reward.PointCost pts</span>
+                                    </td>
+                                    <td>
+                                        @if (reward.StockQuantity <= 5 && reward.StockQuantity > 0)
+                                        {
+                                            <span class="badge bg-warning">@reward.StockQuantity (Low)</span>
+                                        }
+                                        else if (reward.StockQuantity <= 0)
+                                        {
+                                            <span class="badge bg-danger">Out of Stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@reward.StockQuantity</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (reward.IsActive == true)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@reward.StartDate.ToString("MMM dd")</small>
+                                        @if (reward.EndDate.HasValue)
+                                        {
+                                            <br>
+                                            <small class="text-muted">to @reward.EndDate.Value.ToString("MMM dd")</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@reward.Id"
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a asp-action="Details" asp-route-id="@reward.Id"
+                                               class="btn btn-outline-info">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            <form method="post" asp-action="Delete" class="d-inline"
+                                                  onsubmit="return confirm('Delete this reward? This cannot be undone if there are redemptions.')">
+                                                <input type="hidden" name="id" value="@reward.Id" />
+                                                <button type="submit" class="btn btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-gifts fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No rewards created yet</h4>
+                    <p class="text-muted">Create your first reward to start attracting eco-conscious customers!</p>
+                    <a asp-action="Create" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> Create Your First Reward
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

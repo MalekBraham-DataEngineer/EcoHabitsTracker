@@ -1,0 +1,237 @@
+﻿@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-tachometer-alt text-info"></i> My Dashboard
+            </h1>
+            <p class="lead">Welcome back! Track your eco-actions and rewards here.</p>
+        </div>
+    </div>
+
+    <!-- Points and Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-success dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">My Points</h5>
+                            <h2 class="card-text">@ViewBag.TotalPoints</h2>
+                        </div>
+                        <i class="fas fa-coins fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Earn more points by submitting eco-actions</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-primary dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Eco Actions</h5>
+                            <h2 class="card-text">@ViewBag.EcoActionsCount</h2>
+                        </div>
+                        <i class="fas fa-recycle fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@ViewBag.ApprovedActions approved</small>
+                        <br>
+                        <small>@ViewBag.PendingActions pending</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-warning dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Available Rewards</h5>
+                            <h2 class="card-text">@ViewBag.AvailableRewards</h2>
+                        </div>
+                        <i class="fas fa-gift fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Rewards you can redeem with your points</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="EcoActions" asp-action="Create" class="btn btn-success w-100">
+                                <i class="fas fa-plus-circle"></i> Submit Eco Action
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="EcoActions" asp-action="Index" class="btn btn-primary w-100">
+                                <i class="fas fa-list"></i> View My Actions
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Rewards" asp-action="Index" class="btn btn-warning w-100">
+                                <i class="fas fa-gift"></i> Browse Rewards
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Redemptions" asp-action="MyRedemptions" class="btn btn-info w-100">
+                                <i class="fas fa-ticket-alt"></i> My Redemptions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Eco Actions -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-recycle"></i> Recent Eco Actions</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentActions.Count > 0)
+                    {
+                        <div class="list-group">
+                            @foreach (var action in ViewBag.RecentActions)
+                            {
+                                <div class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@action.Title</h6>
+                                        <small class="text-muted">@action.SubmittedAt.ToString("MMM dd")</small>
+                                    </div>
+                                    <p class="mb-1">@action.Category</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small>
+                                            <span class="badge @GetStatusBadgeClass((byte)action.Status)">
+                                                @GetStatusText((byte)action.Status)
+                                            </span>
+                                            <span class="ms-2 text-muted">
+                                                @GetPointsText(action.PointsAwarded)
+                                            </span>
+                                        </small>
+                                        <a asp-controller="EcoActions" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="text-center mt-3">
+                            <a asp-controller="EcoActions" asp-action="Index" class="btn btn-outline-dark">
+                                <i class="fas fa-list"></i> View All Actions
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-recycle fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No eco actions submitted yet</p>
+                            <a asp-controller="EcoActions" asp-action="Create" class="btn btn-success">
+                                <i class="fas fa-plus-circle"></i> Submit Your First Action
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Points Guide -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Points Guide</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> How Points Work</h6>
+                        <p class="mb-0">Submit eco-actions to earn points, then redeem them for rewards!</p>
+                    </div>
+
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Low Impact Actions</h6>
+                                <span class="badge bg-success">10 points</span>
+                            </div>
+                            <small class="text-muted">Turning off lights, using reusable bag, etc.</small>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Medium Impact Actions</h6>
+                                <span class="badge bg-warning">25 points</span>
+                            </div>
+                            <small class="text-muted">Recycling electronics, biking to work, etc.</small>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">High Impact Actions</h6>
+                                <span class="badge bg-danger">50 points</span>
+                            </div>
+                            <small class="text-muted">Installing solar panels, adopting pets, etc.</small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-3">
+                        <h6><i class="fas fa-lightbulb"></i> Pro Tip</h6>
+                        <p class="mb-0">
+                            Take photos and keep receipts as proof to increase approval chances.
+                            Regular participation earns bonus points!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadgeClass(byte status)
+    {
+        return status switch
+        {
+            1 => "bg-warning",
+            2 => "bg-success",
+            3 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusText(byte status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetPointsText(int? points)
+    {
+        return points.HasValue ? $"{points} points" : "No points";
+    }
+}

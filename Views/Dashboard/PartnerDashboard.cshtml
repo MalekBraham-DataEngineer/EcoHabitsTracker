@@ -1,0 +1,309 @@
+﻿@model EcoTracker.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Partner Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-tachometer-alt text-warning"></i> Partner Dashboard
+            </h1>
+            <p class="lead">Welcome back, Partner! Manage your rewards and track redemptions.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Rewards</h5>
+                            <h2 class="card-text">@Model.PartnerStats.TotalRewards</h2>
+                        </div>
+                        <i class="fas fa-gifts fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>@Model.PartnerStats.ActiveRewards active</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Stock</h5>
+                            <h2 class="card-text">@Model.PartnerStats.TotalStock</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Items available for redemption</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Total Redemptions</h5>
+                            <h2 class="card-text">@Model.PartnerStats.TotalRedemptions</h2>
+                        </div>
+                        <i class="fas fa-ticket-alt fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>All-time redemptions</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Pending</h5>
+                            <h2 class="card-text">@Model.PendingRedemptionsCount</h2>
+                        </div>
+                        <i class="fas fa-clock fa-3x"></i>
+                    </div>
+                    <p class="card-text mb-0">
+                        <small>Redemptions awaiting completion</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Rewards" asp-action="Create" class="btn btn-success w-100">
+                                <i class="fas fa-plus-circle"></i> Create New Reward
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Rewards" asp-action="PartnerIndex" class="btn btn-primary w-100">
+                                <i class="fas fa-list"></i> Manage Rewards
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Redemptions" asp-action="PartnerRedemptions" class="btn btn-warning w-100">
+                                <i class="fas fa-tasks"></i> Process Redemptions
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a asp-controller="Account" asp-action="Profile" class="btn btn-info w-100">
+                                <i class="fas fa-chart-bar"></i> View Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Redemptions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Redemptions</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentRedemptions != null && Model.RecentRedemptions.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Reward</th>
+                                        <th>Customer</th>
+                                        <th>Points Used</th>
+                                        <th>Status</th>
+                                        <th>Code</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        foreach (var redemption in Model.RecentRedemptions)
+                                        {
+                                            <tr>
+                                                <td>@redemption.RedeemedAt.ToString("MMM dd, HH:mm")</td>
+                                                <td>@redemption.Reward?.Title</td>
+                                                <td>@redemption.User?.FirstName @redemption.User?.LastName</td>
+                                                <td>
+                                                    <span class="badge bg-warning">@redemption.PointsUsed pts</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge @GetRedemptionStatusBadge((byte)redemption.Status)">
+                                                        @GetRedemptionStatusText((byte)redemption.Status)
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <code>@redemption.RedemptionCode</code>
+                                                </td>
+                                                <td>
+                                                    @if (redemption.Status == 1)
+                                                    {
+                                                        <form method="post" asp-controller="Redemptions" asp-action="Complete"
+                                                              class="d-inline" onsubmit="return confirm('Mark this redemption as completed?');">
+                                                            <input type="hidden" name="id" value="@redemption.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-success">
+                                                                <i class="fas fa-check"></i> Complete
+                                                            </button>
+                                                        </form>
+                                                        <form method="post" asp-controller="Redemptions" asp-action="Cancel"
+                                                              class="d-inline" onsubmit="return confirm('Cancel this redemption?');">
+                                                            <input type="hidden" name="id" value="@redemption.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                                <i class="fas fa-times"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    else if (redemption.Status == 2)
+                                                    {
+                                                        <span class="text-success">
+                                                            <i class="fas fa-check-circle"></i> Completed
+                                                            @if (redemption.CompletedAt.HasValue)
+                                                            {
+                                                                <br>
+                                                                <small>@redemption.CompletedAt.Value.ToString("MMM dd")</small>
+                                                            }
+                                                        </span>
+                                                    }
+                                                    else if (redemption.Status == 3)
+                                                    {
+                                                        <span class="text-danger">
+                                                            <i class="fas fa-times-circle"></i> Cancelled
+                                                        </span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a asp-controller="Redemptions" asp-action="PartnerRedemptions" class="btn btn-outline-dark">
+                                <i class="fas fa-list"></i> View All Redemptions
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No redemptions yet</p>
+                            <a asp-controller="Rewards" asp-action="Create" class="btn btn-success">
+                                <i class="fas fa-plus-circle"></i> Create Your First Reward
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Partner Tips -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Partner Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">
+                                        <i class="fas fa-gift"></i> Reward Ideas
+                                    </h5>
+                                    <ul class="list-unstyled">
+                                        <li><i class="fas fa-check text-success"></i> Eco-friendly products</li>
+                                        <li><i class="fas fa-check text-success"></i> Discount vouchers</li>
+                                        <li><i class="fas fa-check text-success"></i> Service discounts</li>
+                                        <li><i class="fas fa-check text-success"></i> Digital content</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-success">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success">
+                                        <i class="fas fa-chart-line"></i> Point Strategy
+                                    </h5>
+                                    <ul class="list-unstyled">
+                                        <li><i class="fas fa-check text-success"></i> 100-500 points for small items</li>
+                                        <li><i class="fas fa-check text-success"></i> 500-2000 points for medium items</li>
+                                        <li><i class="fas fa-check text-success"></i> 2000+ points for premium items</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-warning">
+                                <div class="card-body">
+                                    <h5 class="card-title text-warning">
+                                        <i class="fas fa-bullhorn"></i> Promotion
+                                    </h5>
+                                    <p class="card-text">
+                                        Promote your rewards on social media to increase visibility and redemptions.
+                                        Share success stories to build trust with the eco-community.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetRedemptionStatusBadge(byte status)
+    {
+        return status switch
+        {
+            1 => "bg-warning",
+            2 => "bg-success",
+            3 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetRedemptionStatusText(byte status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Completed",
+            3 => "Cancelled",
+            _ => "Unknown"
+        };
+    }
+}

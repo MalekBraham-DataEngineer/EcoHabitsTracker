@@ -1,0 +1,261 @@
+﻿@model List<EcoTracker.Models.AuditLog>
+@{
+    ViewData["Title"] = "Audit Logs";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-history text-danger"></i> Audit Logs
+            </h1>
+            <p class="lead">Track all system activities and changes.</p>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter Logs</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" class="form-control"
+                           value="@(ViewBag.FromDate?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" class="form-control"
+                           value="@(ViewBag.ToDate?.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Filter
+                        </button>
+                        <a asp-action="AuditLogs" class="btn btn-outline-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="card">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Audit Logs (@Model.Count)</h5>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-light" onclick="exportToCSV()">
+                    <i class="fas fa-download"></i> Export CSV
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover" id="auditTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                                <th>Description</th>
+                                <th>User</th>
+                                <th>Admin</th>
+                                <th>Entity</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <small>@log.CreatedAt.ToString("MMM dd, yyyy")</small><br>
+                                        <small class="text-muted">@log.CreatedAt.ToString("HH:mm:ss")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge @GetActionBadgeClass(log.Action)">
+                                            @log.Action
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="text-truncate" style="max-width: 300px;"
+                                             data-bs-toggle="tooltip" title="@log.Description">
+                                            @log.Description
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(log.OldValues) || !string.IsNullOrEmpty(log.NewValues))
+                                        {
+                                            <button class="btn btn-sm btn-outline-info mt-1"
+                                                    type="button"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#changes-@log.Id">
+                                                <i class="fas fa-exchange-alt"></i> View Changes
+                                            </button>
+
+                                            <div class="collapse mt-2" id="changes-@log.Id">
+                                                <div class="card card-body">
+                                                    @if (!string.IsNullOrEmpty(log.OldValues))
+                                                    {
+                                                        <div class="mb-2">
+                                                            <strong>Old Values:</strong>
+                                                            <div class="text-muted small">@log.OldValues</div>
+                                                        </div>
+                                                    }
+                                                    @if (!string.IsNullOrEmpty(log.NewValues))
+                                                    {
+                                                        <div>
+                                                            <strong>New Values:</strong>
+                                                            <div class="text-success small">@log.NewValues</div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (log.User != null)
+                                        {
+                                            <div>
+                                                @log.User.FirstName @log.User.LastName
+                                                <br>
+                                                <small class="text-muted">@log.User.Email</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">System</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (log.Admin != null)
+                                        {
+                                            <div>
+                                                @log.Admin.FirstName @log.Admin.LastName
+                                                <br>
+                                                <small class="text-muted">Admin</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.EntityType))
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @log.EntityType
+                                            </span>
+                                            @if (log.EntityId.HasValue)
+                                            {
+                                                <br>
+                                                <small class="text-muted">ID: @log.EntityId</small>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        <code class="small">@log.IpAddress</code>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination (if needed) -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No audit logs found</h4>
+                    <p class="text-muted">Try adjusting your filter criteria</p>
+                    <a asp-action="AuditLogs" class="btn btn-outline-primary">
+                        <i class="fas fa-redo"></i> Clear Filters
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        });
+
+        // Export to CSV function
+        function exportToCSV() {
+            const rows = document.querySelectorAll('#auditTable tbody tr');
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            // Add headers
+            csvContent += "Timestamp,Action,Description,User,Admin,Entity,IP Address\n";
+
+            // Add data rows
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowData = [
+                    cells[0].textContent.replace(/\n/g, ' ').trim(),
+                    cells[1].querySelector('.badge').textContent.trim(),
+                    cells[2].querySelector('.text-truncate').textContent.trim(),
+                    cells[3].textContent.replace(/\n/g, ' ').trim(),
+                    cells[4].textContent.replace(/\n/g, ' ').trim(),
+                    cells[5].textContent.replace(/\n/g, ' ').trim(),
+                    cells[6].textContent.trim()
+                ];
+                csvContent += rowData.map(cell => `"${cell}"`).join(",") + "\n";
+            });
+
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "audit_logs_" + new Date().toISOString().split('T')[0] + ".csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+}
+
+@functions {
+    private string GetActionBadgeClass(string action)
+    {
+        action = action.ToLower();
+        if (action.Contains("login") || action.Contains("approved") || action.Contains("completed"))
+            return "bg-success";
+        if (action.Contains("logout") || action.Contains("rejected") || action.Contains("cancelled"))
+            return "bg-danger";
+        if (action.Contains("created") || action.Contains("registered"))
+            return "bg-primary";
+        if (action.Contains("updated") || action.Contains("edited"))
+            return "bg-warning";
+        if (action.Contains("deleted") || action.Contains("removed"))
+            return "bg-dark";
+        return "bg-secondary";
+    }
+}

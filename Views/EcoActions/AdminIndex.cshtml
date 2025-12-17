@@ -1,0 +1,277 @@
+﻿@model List<EcoTracker.Models.EcoAction>
+@{
+    ViewData["Title"] = "Review Eco Actions";
+    var status = ViewBag.Status as string ?? "1";
+    var statusName = status switch
+    {
+        "1" => "Pending",
+        "2" => "Approved",
+        "3" => "Rejected",
+        _ => "All"
+    };
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6">
+                <i class="fas fa-tasks text-danger"></i> Review Eco Actions
+            </h1>
+            <p class="lead">Review and approve or reject submitted eco actions.</p>
+        </div>
+    </div>
+
+    <!-- Status Tabs -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link @(status == "1" ? "active text-dark" : "text-white")"
+                       asp-action="AdminIndex" asp-route-status="1">
+                        <i class="fas fa-clock"></i> Pending
+                        <span class="badge bg-warning">@Model.Count(a => a.Status == 1)</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(status == "2" ? "active text-dark" : "text-white")"
+                       asp-action="AdminIndex" asp-route-status="2">
+                        <i class="fas fa-check-circle"></i> Approved
+                        <span class="badge bg-success">@Model.Count(a => a.Status == 2)</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(status == "3" ? "active text-dark" : "text-white")"
+                       asp-action="AdminIndex" asp-route-status="3">
+                        <i class="fas fa-times-circle"></i> Rejected
+                        <span class="badge bg-danger">@Model.Count(a => a.Status == 3)</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-filter"></i> @statusName Actions (@Model.Count(a => a.Status.ToString() == status))
+                </h5>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshPage()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            @if (Model.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Category</th>
+                                <th>Impact</th>
+                                <th>Points</th>
+                                <th>Status</th>
+                                <th>Proof</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ecoAction in Model.Where(a => a.Status.ToString() == status))
+                            {
+                                <tr>
+                                    <td>
+                                        <small>@ecoAction.SubmittedAt.ToString("MMM dd")</small><br>
+                                        <small class="text-muted">@ecoAction.SubmittedAt.ToString("HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">@ecoAction.User?.FirstName @ecoAction.User?.LastName</div>
+                                        <small class="text-muted">@ecoAction.User?.Email</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">@ecoAction.Title</div>
+                                        @if (!string.IsNullOrEmpty(ecoAction.Description))
+                                        {
+                                            <small class="text-muted">@(ecoAction.Description.Length > 50 ? ecoAction.Description.Substring(0, 50) + "..." : ecoAction.Description)</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@ecoAction.Category</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @GetImpactBadgeClass(ecoAction.ImpactLevel)">
+                                            @GetImpactText(ecoAction.ImpactLevel)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">@(ecoAction.PointsAwarded?.ToString() ?? "0") pts</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @GetStatusBadgeClass((byte)ecoAction.Status)">
+                                            @GetStatusText((byte)ecoAction.Status)
+                                        </span>
+                                        @if (ecoAction.ReviewedAt.HasValue)
+                                        {
+                                            <br>
+                                            <small class="text-muted">
+                                                @ecoAction.ReviewedAt.Value.ToString("MMM dd")
+                                            </small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(ecoAction.ProofImagePath))
+                                        {
+                                            <a href="@ecoAction.ProofImagePath" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-image"></i> View
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No proof</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (ecoAction.Status == 1) // Pending
+                                        {
+                                            <div class="btn-group btn-group-sm">
+                                                <a asp-action="Review" asp-route-id="@ecoAction.Id"
+                                                   class="btn btn-primary">
+                                                    <i class="fas fa-eye"></i> Review
+                                                </a>
+                                                <form method="post" asp-action="Approve" class="d-inline">
+                                                    <input type="hidden" name="id" value="@ecoAction.Id" />
+                                                    <button type="submit" class="btn btn-success"
+                                                            onclick="return confirm('Approve this eco action?')">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="btn btn-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rejectModal-@ecoAction.Id">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+
+                                            <!-- Reject Modal -->
+                                            <div class="modal fade" id="rejectModal-@ecoAction.Id" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Reject Eco Action</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <form method="post" asp-action="Reject">
+                                                            <div class="modal-body">
+                                                                <input type="hidden" name="id" value="@ecoAction.Id" />
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Rejection Reason</label>
+                                                                    <textarea name="rejectionReason" class="form-control"
+                                                                  rows="3" placeholder="Provide a reason for rejection..."
+                                                                  required></textarea>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-danger">Reject Action</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Review" asp-route-id="@ecoAction.Id"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            @if (!string.IsNullOrEmpty(ecoAction.RejectionReason))
+                                            {
+                                                <button class="btn btn-sm btn-outline-info"
+                                                        data-bs-toggle="tooltip"
+                                                        title="Rejection Reason: @ecoAction.RejectionReason">
+                                                    <i class="fas fa-info-circle"></i>
+                                                </button>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No @statusName.ToLower() eco actions</h4>
+                    <p class="text-muted">All caught up! Check other status tabs.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function refreshPage() {
+            window.location.reload();
+        }
+
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        });
+    </script>
+}
+
+@functions {
+    private string GetStatusBadgeClass(byte status)
+    {
+        return status switch
+        {
+            1 => "bg-warning",
+            2 => "bg-success",
+            3 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusText(byte status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetImpactBadgeClass(sbyte impactLevel)
+    {
+        return impactLevel switch
+        {
+            1 => "bg-info",
+            2 => "bg-warning",
+            3 => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetImpactText(sbyte impactLevel)
+    {
+        return impactLevel switch
+        {
+            1 => "Low",
+            2 => "Medium",
+            3 => "High",
+            _ => "Unknown"
+        };
+    }
+}

@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "EcoTracker - Sustainable Living Platform";
+}
+
+<div class="jumbotron bg-success text-white rounded p-5 mb-4">
+    <div class="container">
+        <h1 class="display-4">
+            <i class="fas fa-leaf"></i> Welcome to EcoTracker
+        </h1>
+        <p class="lead">
+            Track your eco-friendly habits, earn points, and redeem rewards from sustainable partners.
+            Join the movement towards a greener planet!
+        </p>
+        <hr class="my-4 bg-white">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-recycle fa-3x mb-2"></i>
+                    <h4>Track Eco Actions</h4>
+                    <p>Log your sustainable activities and earn points</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-coins fa-3x mb-2"></i>
+                    <h4>Earn Points</h4>
+                    <p>Get rewarded for your environmental contributions</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center mb-3">
+                    <i class="fas fa-gift fa-3x mb-2"></i>
+                    <h4>Redeem Rewards</h4>
+                    <p>Exchange points for eco-friendly products and services</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a class="btn btn-light btn-lg mx-2" asp-controller="Account" asp-action="Register">
+                <i class="fas fa-user-plus"></i> Join Now
+            </a>
+            <a class="btn btn-outline-light btn-lg mx-2" asp-controller="Account" asp-action="Login">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title text-success">
+                        <i class="fas fa-users"></i> For Civilians
+                    </h3>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Submit eco-actions with proof</li>
+                        <li><i class="fas fa-check text-success"></i> Earn points for verified actions</li>
+                        <li><i class="fas fa-check text-success"></i> Redeem points for eco-rewards</li>
+                        <li><i class="fas fa-check text-success"></i> Track your environmental impact</li>
+                        <li><i class="fas fa-check text-success"></i> Compete on leaderboards</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title text-warning">
+                        <i class="fas fa-handshake"></i> For Partners
+                    </h3>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Sponsor eco-friendly rewards</li>
+                        <li><i class="fas fa-check text-success"></i> Reach environmentally-conscious customers</li>
+                        <li><i class="fas fa-check text-success"></i> Track redemption analytics</li>
+                        <li><i class="fas fa-check text-success"></i> Promote your sustainable brand</li>
+                        <li><i class="fas fa-check text-success"></i> Join the green economy</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
